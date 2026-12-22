@@ -9,8 +9,70 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
+    <script>
+      // Show the signature only on the first arrival in this tab.
+      (() => {
+        let seen = false;
+        try { seen = sessionStorage.getItem('chloe-opening-seen') === '1'; } catch (_) {}
+        if (!seen && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.documentElement.classList.add('cg-opening');
+        }
+      })();
+    </script>
+    <style>
+      .cg-signature { display: none; }
+      html.cg-opening, html.cg-opening body { overflow: hidden; }
+      html.cg-opening .cg-signature {
+        position: fixed; inset: 0; z-index: 9999;
+        display: grid; place-items: center;
+        background: var(--paper, #f5f1e9); color: var(--ink, #111);
+        opacity: 1; transition: opacity .58s cubic-bezier(.4,0,.2,1);
+        padding: 24px;
+      }
+      html.cg-opening .cg-signature.cg-signature-leaving { opacity: 0; }
+      .cg-signature-name {
+        display: flex; flex-direction: column; align-items: center;
+        gap: clamp(12px, 2.1vw, 25px); text-align: center;
+        transform: translateY(-2vh); max-width: 100%;
+      }
+      .cg-signature-first, .cg-signature-last {
+        display: flex; justify-content: center; white-space: nowrap;
+        overflow: hidden; padding: .08em .08em .16em;
+      }
+      .cg-signature-first {
+        font: italic 400 clamp(77px, 12.6vw, 160px)/1.03 Georgia, "Times New Roman", serif;
+        letter-spacing: -.065em;
+      }
+      .cg-signature-last {
+        font: 500 clamp(22px, 5.7vw, 72px)/1.05 var(--sans, Arial, sans-serif);
+        letter-spacing: .145em;
+        margin-right: -.145em;
+      }
+      .cg-signature-letter {
+        display: inline-block; opacity: 0;
+        transform: translate3d(0, 112%, 0);
+        animation: cg-signature-letter .72s cubic-bezier(.2,.75,.22,1) forwards;
+        animation-delay: calc(.10s + var(--letter-index) * .075s);
+        will-change: transform, opacity;
+      }
+      @keyframes cg-signature-letter {
+        0% { opacity: 0; transform: translate3d(0, 112%, 0) rotate(5deg); }
+        35% { opacity: .85; }
+        100% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0); }
+      }
+      @media (max-width: 370px) {
+        .cg-signature-last { font-size: 21px; letter-spacing: .11em; }
+      }
+    </style>
   </head>
   <body>
+    <div class="cg-signature" aria-hidden="true">
+      <div class="cg-signature-name">
+        <div class="cg-signature-first"><span class="cg-signature-letter" style="--letter-index:0">C</span><span class="cg-signature-letter" style="--letter-index:1">h</span><span class="cg-signature-letter" style="--letter-index:2">l</span><span class="cg-signature-letter" style="--letter-index:3">o</span><span class="cg-signature-letter" style="--letter-index:4">é</span></div>
+        <div class="cg-signature-last"><span class="cg-signature-letter" style="--letter-index:5">G</span><span class="cg-signature-letter" style="--letter-index:6">A</span><span class="cg-signature-letter" style="--letter-index:7">N</span><span class="cg-signature-letter" style="--letter-index:8">D</span><span class="cg-signature-letter" style="--letter-index:9">Z</span><span class="cg-signature-letter" style="--letter-index:10">I</span><span class="cg-signature-letter" style="--letter-index:11">O</span><span class="cg-signature-letter" style="--letter-index:12">N</span></div>
+      </div>
+    </div>
+
     <header class="site-header">
       <a class="brand" href="index.html" aria-label="Retour à l'accueil">
         <span class="brand-mark">CG</span>
@@ -36,7 +98,7 @@
         <div class="hero-media reveal">
           <iframe
             class="butterflies-frame"
-            src="Papillons-3D-devoilement%20%281%29.html"
+            data-src="Papillons-3D-devoilement%20%281%29.html"
             title="Dévoilement du portrait par des papillons en 3D"
             loading="eager"
             allowtransparency="true"
@@ -72,5 +134,45 @@
     </footer>
 
     <script src="script.js"></script>
+    <script>
+      (() => {
+        const root = document.documentElement;
+        const opening = document.querySelector('.cg-signature');
+        const portrait = document.querySelector('.butterflies-frame');
+        const startPortrait = () => {
+          if (portrait && !portrait.getAttribute('src')) portrait.src = portrait.dataset.src;
+        };
+        if (!root.classList.contains('cg-opening')) {
+          startPortrait();
+          return;
+        }
+        let leaving = false;
+        let timer;
+        const finish = () => {
+          if (leaving) return;
+          leaving = true;
+          clearTimeout(timer);
+          opening.classList.add('cg-signature-leaving');
+          try { sessionStorage.setItem('chloe-opening-seen', '1'); } catch (_) {}
+          let complete = false;
+          const reveal = () => {
+            if (complete) return;
+            complete = true;
+            root.classList.remove('cg-opening');
+            opening.remove();
+            document.removeEventListener('keydown', onKey);
+            // Begin the original butterfly sequence only after the signature.
+            startPortrait();
+          };
+          opening.addEventListener('transitionend', reveal, { once: true });
+          setTimeout(reveal, 680);
+        };
+        const onKey = event => { if (event.key === 'Escape') finish(); };
+        document.addEventListener('keydown', onKey);
+        opening.addEventListener('click', finish, { once: true });
+        timer = setTimeout(finish, 2200);
+      })();
+    </script>
+
   </body>
 </html>
