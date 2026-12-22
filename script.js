@@ -289,3 +289,89 @@ try {
 } catch (error) { /* storage unavailable */ }
 applyLanguage(savedLanguage);
 applyTheme(savedTheme);
+
+// Butterfly scroll interactions. Isolated from the existing page behaviours.
+(() => {
+  const homeFrame = document.querySelector('.butterflies-frame');
+  if (homeFrame) {
+    let raf = 0;
+    const send = () => {
+      raf = 0;
+      const r = homeFrame.getBoundingClientRect();
+      const top = r.top + r.height * .12;
+      const bottom = r.bottom - r.height * .12;
+      const header = document.querySelector('.site-header')?.getBoundingClientRect().bottom || 0;
+      const visible = Math.max(0, Math.min(bottom, innerHeight) - Math.max(top, header));
+      homeFrame.contentWindow?.postMessage({type:'chloe:home-scroll', visible:visible >= Math.min((bottom-top)*.55, (innerHeight-header)*.65)}, '*');
+    };
+    window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(send); }, {passive:true});
+    homeFrame.addEventListener('load',()=>{if(scrollY>0&&!raf)raf=requestAnimationFrame(send);});
+    return;
+  }
+
+  const about = document.querySelector('[data-i18n="about.titleOne"]');
+  const contact = document.querySelector('[data-i18n="contact.titleOne"]');
+  if (!about && !contact) return;
+
+  const frame = document.createElement('iframe');
+  frame.src = 'Papillons-3D-devoilement%20%281%29.html?perch=' + (about ? 'about' : 'contact');
+  frame.title = 'Papillon 3D';
+  frame.setAttribute('aria-hidden','true');
+  frame.tabIndex = -1;
+  Object.assign(frame.style,{position:'fixed',inset:'0',width:'100%',height:'100%',border:'0',background:'transparent',pointerEvents:'none',zIndex:'9'});
+  document.body.appendChild(frame);
+
+  // Measure actual letter positions; no wrapping spans or changes to typography.
+  const measure = document.createElement('canvas').getContext('2d');
+  const range = document.createRange();
+  const headings = [...document.querySelectorAll('main h1, main h2')];
+  const fallback = [...document.querySelectorAll('main p, main a, main label > span, .site-footer p, .site-footer .brand-name')];
+  function letters() {
+    const points = [];
+    const header = document.querySelector('.site-header')?.getBoundingClientRect().bottom || 0;
+    const collect = (elements, offset=0) => elements.forEach((heading, index) => {
+      const hi=index+offset;
+      const hr = heading.getBoundingClientRect();
+      if (hr.bottom < header || hr.top > innerHeight) return;
+      const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
+      let node, ni = 0;
+      while ((node = walker.nextNode())) {
+        const style = getComputedStyle(node.parentElement);
+        measure.font = [style.fontStyle,style.fontWeight,style.fontSize,style.fontFamily].join(' ');
+        const text = node.textContent;
+        for(let i=0;i<text.length;i++){
+          const c = text[i];
+          if (!/\p{L}/u.test(c)) continue;
+          range.setStart(node,i);range.setEnd(node,i+1);
+          const r=range.getBoundingClientRect();
+          const m=measure.measureText(style.textTransform==='uppercase'?c.toUpperCase():c);
+          const baseline=r.top+(r.height+(m.fontBoundingBoxAscent||parseFloat(style.fontSize)*.8)-(m.fontBoundingBoxDescent||parseFloat(style.fontSize)*.2))/2;
+          const y=baseline-(m.actualBoundingBoxAscent||parseFloat(style.fontSize)*.72);
+          const x=r.left+r.width*.5;
+          if (r.width>2&&x>35&&x<innerWidth-35&&y>header+48&&y<innerHeight-28) points.push({key:hi+':'+ni+':'+i,x,y,bottom:baseline, left:r.left,right:r.right});
+        }
+        ni++;
+      }
+    });
+    collect(headings);
+    if(!points.length)collect(fallback,headings.length);
+    const clearance = Math.min(42, Math.max(24, innerWidth*.032));
+    const clear = points.filter(p=>!points.some(q=>q.key!==p.key&&q.y<p.y-10&&q.bottom<=p.y+3&&q.bottom>p.y-clearance&&q.left<p.x+20&&q.right>p.x-20));
+    return (clear.length?clear:points).map(({key,x,y})=>({key,x,y}));
+  }
+  let raf=0, scrolling=false;
+  function send() {
+    raf=0;
+    frame.contentWindow?.postMessage({type:'chloe:perch', points:letters(), scrolling}, '*');
+    scrolling=false;
+  }
+  function queue(scroll=false) {
+    scrolling ||= scroll;
+    if(!raf) raf=requestAnimationFrame(send);
+  }
+  window.addEventListener('scroll',()=>queue(true),{passive:true});
+  window.addEventListener('resize',()=>queue());
+  frame.addEventListener('load',()=>{queue();setTimeout(()=>queue(),1100);});
+  document.fonts?.ready.then(()=>queue());
+  new MutationObserver(()=>queue()).observe(document.querySelector('main'),{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class']});
+})();

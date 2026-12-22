@@ -9,6 +9,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 (()=>{
 'use strict';
 const T=THREE,canvas=document.querySelector('canvas');
+ const perchMode=new URLSearchParams(location.search).get('perch');
+ const perching=perchMode==='about'||perchMode==='contact';
 const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance',premultipliedAlpha:true});
 renderer.setClearColor(0,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(35,1,.1,50),D=12;
@@ -30,7 +32,8 @@ const textures=TEXTURES.map(src=>{const tx=new T.TextureLoader().load(src);tx.co
 const small=Array.from({length:100},(_,i)=>{const row=Math.floor(i/25),col=i%25;return {id:i,model:(i+row*2)%5,depth:(row+col)%3,row,spread:(col+.5+(row%2?.35:-.25))/25+r(-.013,.013),phase:r(0,TAU),freq:r(2.5,4.4),size:r(.116,.167),wave:r(.009,.024),tilt:r(-.46,.46),exit:r(.5,1.45)}});
 const big=Array.from({length:8},(_,i)=>({id:100+i,i,pair:i>>1,side:i%2?-1:1,model:[0,2,4,1,3,0,2,4][i],phase:r(0,TAU),freq:r(2.8,3.7),delay:6.05+r(0,.37)+i*.075,duration:r(1.2,1.6),landed:false,position:null}));
 big.forEach(b=>b.side=b.i%2===0?-1:1);
-const all=[...small,...big],states=all.map(()=>({show:false,x:0,y:0,z:0,size:0,rx:0,ry:0,rz:0,phase:0,activity:1,alpha:1}));
+const solo={id:0,model:perchMode==='about'?0:3,phase:r(0,TAU),freq:3.5};
+ const all=perching?[solo]:[...small,...big],states=all.map(()=>({show:false,x:0,y:0,z:0,size:0,rx:0,ry:0,rz:0,phase:0,activity:1,alpha:1}));
 function polygon(points,pivot,curve=false){
  const list=points.map(([x,y])=>new T.Vector2(x,-y)),tris=T.ShapeUtils.triangulateShape(list,[]),p=[],uv=[];
  const push=(x,y)=>{const xx=(x-pivot[0])*unit,yy=(pivot[1]-y)*unit,d=Math.abs(xx)/1.65;const z=curve?Math.sin(Math.min(1,d)*Math.PI)*.055+Math.sin(yy*3)*.014*d:.04;p.push(xx,yy,z);uv.push(x/480,1-y/480)};
@@ -46,7 +49,7 @@ function motorMaterial(i){
 }
 function tube(points,radius){return new T.TubeGeometry(new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p))),10,radius,5,false)}
 const models=specs.map((sp,i)=>{
- const members=all.filter(a=>a.model===i),n=members.length,mat=motorMaterial(i),parts=[];
+ const members=all.filter(a=>a.model===i),n=members.length,parts=[];if(!n)return{members,parts};const mat=motorMaterial(i);
  for(const side of [-1,1])for(const hind of [true,false]){
    const pivot=[240+side*(hind?8:10),hind?sp.hindY:sp.foreY],points=(hind?sp.hind:sp.fore).map(p=>[side===1?p[0]:480-p[0],p[1]]);
    parts.push({kind:'wing',side,hind,pivot:new T.Vector3((pivot[0]-240)*unit,(sp.root-pivot[1])*unit,hind?-.016:.018),mesh:makeInstance(polygon(points,pivot,true),mat,n)});
@@ -62,16 +65,84 @@ const models=specs.map((sp,i)=>{
   const g=tube([[0,0,0],[side*.035,.12,.012],[side*.105,.27,.025],[side*.215,.43,.028]],.008);
   parts.push({kind:'antenna',side,pivot:new T.Vector3(side*.035,py,.04),mesh:makeInstance(g,dark,n)});
  }
- return{members,parts};
-});
+  if(perching)for(const side of [-1,1])for(let j=0;j<3;j++){
+    const y=.18-j*.15;
+    const g=tube([[side*.04,y,-.025],[side*.105,y-.035,-.11],[side*.135,y-.09,-.23]],.009);
+    parts.push({kind:'static',pivot:new T.Vector3(),mesh:makeInstance(g,dark,n)});
+  }
+  return{members,parts};
+ });
 // The portrait is clipped by a single moving mesh edge: no extra backdrop.
-const portraitTex=new T.TextureLoader().load(PHOTO,()=>{photoLoaded=true});portraitTex.colorSpace=T.SRGBColorSpace;
+const portraitTex=perching?new T.Texture():new T.TextureLoader().load(PHOTO,()=>{photoLoaded=true});portraitTex.colorSpace=T.SRGBColorSpace;
 const columns=24,photoVerts=new Float32Array((columns+1)*2*3),photoUvs=new Float32Array((columns+1)*2*2),idx=[];
 for(let j=0;j<columns;j++){const a=j*2;idx.push(a,a+1,a+2,a+2,a+1,a+3)}
 const pg=new T.BufferGeometry();pg.setAttribute('position',new T.BufferAttribute(photoVerts,3).setUsage(T.DynamicDrawUsage));pg.setAttribute('uv',new T.BufferAttribute(photoUvs,2).setUsage(T.DynamicDrawUsage));pg.setIndex(idx);
 const portrait=new T.Mesh(pg,new T.MeshBasicMaterial({map:portraitTex,side:T.DoubleSide,toneMapped:false}));portrait.frustumCulled=false;portrait.visible=false;scene.add(portrait);
 let W=1,H=1,rect={w:1,h:1},BS=.3,pixelW=1,pixelH=1,photoLoaded=false,current=0,started=null,over=-1;
 const flights=Array(8).fill(null);
+ let scrollHold=false,returnAt=Infinity,homeVisible=true;
+ function homeScroll(visible){
+  homeVisible=visible;scrollHold=true;returnAt=visible?current+20:Infinity;
+  for(const b of big){const f=flights[b.i];if(f&&current-f.start<f.wait)f.wait=Infinity;}
+ }
+ function updateHomeScroll(t){
+  if(!scrollHold)return;
+  if(homeVisible&&t>=returnAt){
+   scrollHold=false;
+   const pending=big.filter(b=>flights[b.i]&&flights[b.i].wait===Infinity);
+   // Independent landings, in a fresh randomized order.
+   for(let i=pending.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pending[i],pending[j]]=[pending[j],pending[i]]}
+   let delay=0;
+   for(const b of pending){const f=flights[b.i];f.wait=Math.max(f.depart,t-f.start+delay);delay+=randomBetween(.65,1.35);}
+   return;
+  }
+  for(const b of big)if(b.landed&&flights[b.i]===null)startFlight(b,Infinity,randomBetween(0,.28));
+ }
+ const sideBasis=new T.Matrix4().makeBasis(new T.Vector3(0,0,1),new T.Vector3(1,0,0),new T.Vector3(0,1,0));
+ const sideQ=new T.Quaternion().setFromRotationMatrix(sideBasis),turnQ=new T.Quaternion(),zAxis=new T.Vector3(0,0,1);
+ let points=[],perchKey=null,soloX=null,soloY=null,soloActivity=1,soloFacing=1,soloTurn=0,soloClock=0,scrollClock=-100,roamX=0,roamY=0,roamClock=0;
+ function choosePerch(){
+  const options=points.filter(p=>p.key!==perchKey);
+  const available=options.length?options:points;
+  if(available.length)perchKey=available[Math.floor(Math.random()*available.length)].key;
+ }
+ function profileUpdate(data){
+  points=Array.isArray(data.points)?data.points:[];
+  if(data.scrolling){
+   if(current-scrollClock>.3){roamX=soloX??pixelW*.5;roamY=soloY??pixelH*.35;roamClock=0;}
+   scrollClock=current;
+  }
+ }
+ function profileState(t){
+  const dt=Math.min(.08,Math.max(.001,t-soloClock));soloClock=t;
+  const width=pixelW,height=pixelH,bodySize=clamp(width*.058,48,84);
+  if(soloX===null){soloX=-bodySize;soloY=height*.27;choosePerch();}
+  const scrolling=t-scrollClock<.48;
+  let target=points.find(p=>p.key===perchKey);
+  if(!scrolling&&(!target||roamClock>0)){choosePerch();target=points.find(p=>p.key===perchKey);roamClock=0;}
+  let tx,ty;
+  if(scrolling||!target){
+   roamClock+=dt;
+   tx=clamp(roamX+Math.sin(t*1.6)*width*.19,bodySize*.75,width-bodySize*.75);
+   ty=clamp(roamY-60+Math.sin(t*2.2)*50,85,height-bodySize);
+  }else{
+   tx=target.x;ty=target.y-bodySize*.095;
+  }
+  const distance=Math.hypot(tx-soloX,ty-soloY);
+  const airborne=scrolling||!target||distance>2.4;
+  const k=1-Math.exp(-dt*(scrolling?2.0:2.5));
+  if(airborne){const dx=tx-soloX;if(Math.abs(dx)>12)soloFacing=dx>0?1:-1;soloX+=(tx-soloX)*k;soloY+=(ty-soloY)*k;}
+  else{soloX=tx;soloY=ty;}
+  soloActivity+=(Number(airborne)-soloActivity)*(1-Math.exp(-dt*5));
+  soloTurn+=(soloFacing===1?0-soloTurn:Math.PI-soloTurn)*(1-Math.exp(-dt*5));
+  const bob=soloActivity*(Math.sin(t*11)*2.7+Math.sin(t*4.1)*5);
+  Object.assign(states[0],{show:!!target||scrolling||soloX!==null,x:(soloX/width-.5)*W,y:(.5-(soloY+bob)/height)*H,z:.55,size:bodySize/height*H,rx:0,ry:0,rz:0,phase:t*TAU*solo.freq,activity:soloActivity,alpha:1});
+ }
+ window.addEventListener('message',e=>{
+  if(e.source!==window.parent||!e.data)return;
+  if(!perching&&e.data.type==='chloe:home-scroll')homeScroll(!!e.data.visible);
+  if(perching&&e.data.type==='chloe:perch')profileUpdate(e.data);
+ });
 function resize(){
  pixelW=Math.max(1,canvas.clientWidth);pixelH=Math.max(1,canvas.clientHeight);
  // cap render resolution, keeping device performance stable with 108 butterflies.
@@ -169,8 +240,13 @@ function renderModels(t){
    if(!s.show||s.size<.001)continue;
    const slot=visible++;
    const depthFactor=(D-s.z)/D,sc=s.size/3.28*depthFactor;
-   pos.set(s.x*depthFactor,s.y*depthFactor,s.z);scale.setScalar(sc);q.setFromEuler(euler.set(s.rx,s.ry,s.rz));rootMat.compose(pos,q,scale);
-   const rest=.12+1.1*Math.pow(.5+.5*Math.sin(t*.82+b.phase),4.8);
+   pos.set(s.x*depthFactor,s.y*depthFactor,s.z);scale.setScalar(sc);if(perching){
+     // Side-on body with upright folded wings, facing naturally into its flight.
+     q.copy(sideQ);
+     turnQ.setFromAxisAngle(new T.Vector3(0,1,0),soloTurn);q.premultiply(turnQ);
+     turnQ.setFromAxisAngle(zAxis,Math.sin(t*2.1)*.13*s.activity);q.premultiply(turnQ);
+    }else q.setFromEuler(euler.set(s.rx,s.ry,s.rz));rootMat.compose(pos,q,scale);
+   const rest=perching?1.40+.085*Math.sin(t*.9+b.phase):.12+1.1*Math.pow(.5+.5*Math.sin(t*.82+b.phase),4.8);
    for(const part of model.parts){
     let ax=0,ay=0,az=0;
     if(part.kind==='wing'){const shift=(part.hind?.24:0)+part.side*.065+.045*Math.sin(t*1.7+part.side+b.phase);const cyc=.5+.5*Math.cos(s.phase+shift),flap=.035+1.28*(part.hind?.82:1)*Math.pow(cyc,.82)*(.87+.13*Math.sin(t*2.6+b.phase));ay=-part.side*mix(rest,flap,clamp(s.activity));az=part.side*(part.hind?-.025:.026)*Math.sin(s.phase+shift)*s.activity;ax=(part.hind?.036:.023)*Math.sin(s.phase+shift)*s.activity}
@@ -181,7 +257,7 @@ function renderModels(t){
   for(const p of model.parts){p.mesh.count=visible;p.mesh.instanceMatrix.needsUpdate=true;}
  }
 }
-function draw(t){current=t;drawPhoto(t);smallState(t);bigState(t);renderModels(t);renderer.render(scene,cam)}
+function draw(t){current=t;if(perching)profileState(t);else{drawPhoto(t);smallState(t);bigState(t);updateHomeScroll(t)}renderModels(t);renderer.render(scene,cam)}
 function tick(ms){if(started===null)started=ms;draw((ms-started)/1000);requestAnimationFrame(tick)}
 function randomBetween(a,b){return a+(b-a)*Math.random()}
 function startFlight(b,wait,delay=0){
@@ -206,13 +282,14 @@ function pointer(e,press=false){
    startFlight(partner,otherWait,randomBetween(.08,.25));
  }
 }
-canvas.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')pointer(e)});
+if(!perching){canvas.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')pointer(e)});
 canvas.addEventListener('pointerdown',e=>pointer(e,true));
-canvas.addEventListener('pointerleave',()=>{canvas.style.cursor='default'});
+canvas.addEventListener('pointerleave',()=>{canvas.style.cursor='default'});}
 window.revealAt=draw;
-window.revealState=()=>({photoLoaded,small:small.filter(b=>states[b.id].show).length,landed:big.filter(b=>b.landed).length,flights:flights.map(f=>f&&({...f})),big:big.map(b=>({i:b.i,pair:b.pair,position:b.position,landed:b.landed})),size:{W,H,pixelW,pixelH},info:{calls:renderer.info.render.calls,triangles:renderer.info.render.triangles}});
+window.perchState=()=>perching?{model:solo.model,x:soloX,y:soloY,key:perchKey,activity:soloActivity,points:points.length}:null;
+ window.revealState=()=>({photoLoaded,small:small.filter(b=>states[b.id].show).length,landed:big.filter(b=>b.landed).length,flights:flights.map(f=>f&&({...f})),big:big.map(b=>({i:b.i,pair:b.pair,position:b.position,landed:b.landed})),size:{W,H,pixelW,pixelH},info:{calls:renderer.info.render.calls,triangles:renderer.info.render.triangles}});
 // Embedded assets: wait until the five maps and portrait are ready.
-function waitReady(){if(photoLoaded&&textures.every(t=>t.image)){window.revealReady=true;draw(0);requestAnimationFrame(tick)}else requestAnimationFrame(waitReady)}
+function waitReady(){if((perching||photoLoaded)&&textures.every(t=>t.image)){window.revealReady=true;draw(0);requestAnimationFrame(tick)}else requestAnimationFrame(waitReady)}
 waitReady();
 })();
 </script></body></html>
