@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" data-i18n-meta="meta.contact" content="Contacter Chloé Gandzion pour un projet créatif, mode, beauté ou lifestyle." />
+    <title>Contact — Chloé Gandzion</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="Retour à l'accueil"><span class="brand-mark">CG</span><span class="brand-name">Chloé Gandzion</span></a>
+      <button class="menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false"><span></span><span></span></button>
+      <nav class="main-nav" aria-label="Navigation principale">
+        <a href="index.html" data-i18n="nav.home">Accueil</a>
+        <a href="a-propos.html" data-i18n="nav.about">À propos</a>
+        <a href="univers.html" data-i18n="nav.universe">Mon univers</a>
+        <a class="is-active" href="contact.html" data-i18n="nav.contact">Contact</a>
+        <button class="language" data-language-toggle type="button"><span data-language-label>FR</span> <span>⌄</span></button>
+        <button class="theme-toggle" data-theme-toggle type="button" aria-label="Activer le thème sombre" title="Thème sombre">◐</button>
+      </nav>
+    </header>
+
+    <main>
+      <section class="page-hero section-shell reveal">
+        <p class="eyebrow" data-i18n="contact.eyebrow">Contact & collaborations</p>
+        <h1><span data-i18n="contact.titleOne">Une idée,</span><br /><em data-i18n="contact.titleTwo">un projet ?</em></h1>
+        <p class="page-lead" data-i18n="contact.lead">Pour une campagne, un éditorial, une collaboration ou une idée à transformer en univers singulier.</p>
+      </section>
+
+      <section class="brand-chapter contact-brand">
+        <div class="section-shell brand-layout">
+          <div class="brand-image reveal"><a class="brand-image-link" href="https://chloeewear.app/" target="_blank" rel="noreferrer" aria-label="Visiter Chloeewear"><img src="logo/logo1.png" alt="Logo Chloeewear" /></a><span class="image-note" data-i18n="contact.personalProject">Un projet personnel</span></div>
+          <div class="brand-copy reveal reveal-delay"><p class="eyebrow" data-i18n="contact.founder">Fondatrice de Chloeewear</p><h2><span data-i18n="contact.brandTitleOne">Une mode</span><br /><em data-i18n="contact.brandTitleTwo">qui a du sens.</em></h2><p data-i18n="contact.brandText">À travers Chloeewear, Chloé explore la rencontre entre les richesses textiles africaines et la modernité. Les tissus Adire, les coupes contemporaines et la confection personnalisée donnent naissance à des créations qui invitent chaque femme à embrasser pleinement sa féminité.</p><div class="brand-actions"><a class="button-link" href="https://chloeewear.app/" target="_blank" rel="noreferrer"><span data-i18n="contact.discover">Découvrir l'univers</span> <span>↗︎</span></a><a class="brand-url" href="https://chloeewear.app/" target="_blank" rel="noreferrer">https://chloeewear.app/ <span>↗︎</span></a></div></div>
+        </div>
+      </section>
+
+      <section class="contact-panel section-shell">
+        <div class="contact-details reveal">
+          <p class="eyebrow" data-i18n="contact.talk">Parlons-en</p>
+          <h2><span data-i18n="contact.createTitleOne">Créer quelque chose</span><br /><em data-i18n="contact.createTitleTwo">qui a du sens.</em></h2>
+          <p class="contact-description" data-i18n="contact.description">Son ambition ne se limite pas à créer de belles choses. Chloé imagine des projets où la créativité devient un moteur d'innovation, l'esthétique une forme de communication et l'entrepreneuriat un espace de liberté.</p>
+          <a class="contact-email" href="mailto:contact@chloeewear.app">contact@chloeewear.app <span>↗︎</span></a>
+          <div class="contact-socials"><a href="#">Instagram <span>↗︎</span></a><a href="#">LinkedIn <span>↗︎</span></a></div>
+        </div>
+        <form class="contact-form reveal reveal-delay" action="mailto:contact@chloeewear.app" method="post" enctype="text/plain">
+          <label><span data-i18n="contact.nameLabel">Votre nom</span><input type="text" name="nom" placeholder="Nom et prénom" data-i18n-placeholder="contact.namePlaceholder" required /></label>
+          <label><span data-i18n="contact.emailLabel">Votre email</span><input type="email" name="email" placeholder="email@exemple.com" required /></label>
+          <label><span data-i18n="contact.messageLabel">Votre message</span><textarea name="message" rows="5" placeholder="Parlez-moi de votre projet" data-i18n-placeholder="contact.messagePlaceholder" required></textarea></label>
+          <button class="button-link" type="submit"><span data-i18n="contact.send">Envoyer le message</span> <span>↗︎</span></button>
+        </form>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="section-shell footer-inner"><a class="brand" href="index.html"><span class="brand-mark">CG</span><span class="brand-name">Chloé Gandzion</span></a><p data-i18n="footer.role">Entrepreneure · créatrice de contenu · stratège de marque</p><div class="socials"><a class="social-icon" href="https://www.instagram.com/chl2ee_/" target="_blank" rel="noreferrer" aria-label="Instagram de Chloé Gandzion"><img src="assets/instagram.svg" alt="Instagram" /></a><a class="social-icon" href="https://www.linkedin.com/" target="_blank" rel="noreferrer" aria-label="LinkedIn"><img src="assets/linkedin-official/LinkedIn-Logos/LI-In-Bug.png" alt="LinkedIn" /></a></div></div>
+      <div class="section-shell footer-bottom"><span>© 2026 Chloé Gandzion</span><span data-i18n="footer.proposal">Portfolio — Proposition 01</span></div>
+    </footer>
+    <script src="script.js"></script>
+  </body>
+</html>

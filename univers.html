@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" data-i18n-meta="meta.universe" content="Mon univers — les silhouettes, les images et les histoires qui composent l'univers créatif de Chloé Gandzion." />
+    <title>Mon univers — Chloé Gandzion</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="runway-page">
+    <main class="runway-app">
+      <section class="runway" data-runway>
+        <div class="showroom reveal reveal-delay" data-showroom>
+          <div class="showroom-header runway-nav">
+            <a class="brand runway-brand" href="index.html" aria-label="Retour à l'accueil"><span class="brand-mark">CG</span><span class="brand-name">Chloé Gandzion</span></a>
+            <button class="menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false"><span></span><span></span></button>
+            <nav class="main-nav runway-links" aria-label="Navigation principale">
+              <a href="index.html" data-i18n="nav.home">Accueil</a>
+              <a href="a-propos.html" data-i18n="nav.about">À propos</a>
+              <a class="is-active" href="univers.html" data-i18n="nav.universe">Mon univers</a>
+              <a href="contact.html" data-i18n="nav.contact">Contact</a>
+              <button class="language" data-language-toggle type="button"><span data-language-label>FR</span> <span>⌄</span></button>
+              <button class="theme-toggle" data-theme-toggle type="button" aria-label="Activer le thème sombre" title="Thème sombre">◐</button>
+            </nav>
+          </div>
+
+          <div class="showroom-stage" data-stage>
+            <span class="stage-word" aria-hidden="true">CHLOÉ</span>
+            <div class="showroom-copy">
+              <p class="eyebrow" data-i18n="universe.selection">Sélection en mouvement</p>
+              <h2 data-current-title>Look trois</h2>
+              <p data-current-description>Un jaune graphique, lumineux et affirmé.</p>
+            </div>
+
+            <div class="look-scene" data-look-scene>
+              <button class="runway-look is-stage-far-left" type="button" data-look="1" data-title="Look un" data-title-en="Look one" data-description="Une transparence solaire et une allure légère." data-description-en="Sunlit transparency and a light, flowing silhouette." data-color="#efe4a9" aria-label="Sélectionner le look un" aria-pressed="false">
+                <span class="look-visual"><img src="images/img2.png" alt="Look 01" /></span>
+              </button>
+              <button class="runway-look is-stage-left" type="button" data-look="2" data-title="Look deux" data-title-en="Look two" data-description="Une silhouette enveloppante aux tons chocolat." data-description-en="A sculpted silhouette in warm chocolate tones." data-color="#6d584e" aria-label="Sélectionner le look deux" aria-pressed="false">
+                <span class="look-visual"><img src="images/img3.png" alt="Look 02" /></span>
+              </button>
+              <button class="runway-look is-stage-selected" type="button" data-look="3" data-title="Look trois" data-title-en="Look three" data-description="Un jaune graphique, lumineux et affirmé." data-description-en="A graphic yellow silhouette, bright and confident." data-color="#e8cf58" aria-label="Sélectionner le look trois" aria-pressed="true">
+                <span class="look-visual"><img src="images/img4.png" alt="Look 03" /></span>
+              </button>
+              <button class="runway-look is-stage-right" type="button" data-look="4" data-title="Look quatre" data-title-en="Look four" data-description="Une élégance noire relevée par une touche de rouge." data-description-en="Black elegance lifted by a vivid red accent." data-color="#70443c" aria-label="Sélectionner le look quatre" aria-pressed="false">
+                <span class="look-visual"><img src="images/img5.png" alt="Look 04" /></span>
+              </button>
+              <button class="runway-look is-stage-far-right" type="button" data-look="5" data-title="Look cinq" data-title-en="Look five" data-description="Une énergie turquoise inspirée par le mouvement du tissu." data-description-en="Turquoise energy inspired by the movement of the fabric." data-color="#67cbd0" aria-label="Sélectionner le look cinq" aria-pressed="false">
+                <span class="look-visual"><img src="images/img7.png" alt="Look 05" /></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="showroom-footer">
+            <div class="showroom-caption"><strong data-i18n="universe.captionTitle">Des looks, un univers.</strong><span data-i18n="universe.captionBody">Choisis une silhouette pour entrer dans son histoire.</span></div>
+            <div class="look-selector" aria-label="Sélection des looks">
+              <button type="button" class="selector-arrow" data-previous aria-label="Look précédent">←︎</button>
+              <div class="look-thumbnails">
+                <button type="button" class="look-thumbnail" data-selector="1" aria-label="Choisir le look un"><span>01</span></button>
+                <button type="button" class="look-thumbnail" data-selector="2" aria-label="Choisir le look deux"><span>02</span></button>
+                <button type="button" class="look-thumbnail is-active" data-selector="3" aria-label="Choisir le look trois"><span>03</span></button>
+                <button type="button" class="look-thumbnail" data-selector="4" aria-label="Choisir le look quatre"><span>04</span></button>
+                <button type="button" class="look-thumbnail" data-selector="5" aria-label="Choisir le look cinq"><span>05</span></button>
+              </div>
+              <button type="button" class="selector-arrow" data-next aria-label="Look suivant">→︎</button>
+            </div>
+          </div>
+
+          <aside class="look-panel" data-look-panel aria-hidden="true">
+            <button class="look-panel-close" type="button" data-detail-close aria-label="Fermer le détail">×</button>
+            <p class="eyebrow" data-i18n="universe.panelTitle">Dans ce look</p>
+            <h2 data-panel-title>Look six</h2>
+            <p class="look-panel-intro" data-panel-description>Une silhouette fluide aux couleurs vibrantes.</p>
+            <div class="look-pieces">
+              <div class="look-piece"><span class="piece-number">01</span><div><strong data-i18n="universe.pieceOne">Pièce principale</strong><small data-i18n="universe.toAdd">Information à ajouter</small></div></div>
+              <div class="look-piece"><span class="piece-number">02</span><div><strong data-i18n="universe.pieceTwo">Matière & détail</strong><small data-i18n="universe.toAdd">Information à ajouter</small></div></div>
+              <div class="look-piece"><span class="piece-number">03</span><div><strong data-i18n="universe.pieceThree">Direction artistique</strong><small data-i18n="universe.toAdd">Information à ajouter</small></div></div>
+            </div>
+            <a class="button-link" href="contact.html"><span data-i18n="universe.talk">Parler de ce look</span> <span>↗︎</span></a>
+          </aside>
+        </div>
+      </section>
+    </main>
+    <script src="script.js"></script>
+  </body>
+</html>
